@@ -35,4 +35,6 @@ jobs:
 
       - name: Validate live MTA-STS service
         if: ${{ !cancelled() }}
+        env:
+          HOSTING_PROVIDER: ${{ vars.HOSTING_PROVIDER }}
         run: node scripts/validate-live.mjs
