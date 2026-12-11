@@ -178,9 +178,20 @@ if (!stylesheetMatch) {
   }
 }
 
-const errorDocumentResponse = await fetchLive("/404.html");
+const cloudflarePages = process.env.HOSTING_PROVIDER === "cloudflare-pages";
+const errorDocumentPath = cloudflarePages ? "/404" : "/404.html";
+if (cloudflarePages) {
+  const canonical = await fetchLive("/404.html");
+  if (canonical) {
+    validateStatus(canonical, "/404.html", 308);
+    const location = canonical.headers.get("location");
+    if (location !== "/404" && location !== `${origin}/404`)
+      recordError("/404.html must redirect to the canonical /404 document.");
+  }
+}
+const errorDocumentResponse = await fetchLive(errorDocumentPath);
 if (errorDocumentResponse) {
-  validateStatus(errorDocumentResponse, "/404.html", 200);
+  validateStatus(errorDocumentResponse, errorDocumentPath, 200);
   validateHeaders(errorDocumentResponse, "/404.html", {
     "content-type": "text/html; charset=utf-8",
     "cache-control": "no-store",
