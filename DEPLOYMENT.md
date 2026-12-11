@@ -287,3 +287,15 @@ If a deployment or policy change fails:
 5. Run the live-service workflow and review TLS reports after recovery.
 
 Do not advance the MTA-STS DNS `id` until the restored policy is confirmed live.
+
+## Verify automatic Git deployments
+
+After a main-branch merge, confirm the Cloudflare Pages deployment was triggered
+by `github:push` and publishes the matching main revision. A successful manually
+started build proves artifact deployment, but does not verify the Git event
+connection. The installed Cloudflare Workers and Pages app must include this
+repository and production deployments must be enabled. Keep branch protections
+and required validation in place when testing that connection.
+
+Managed custom-domain certificate renewal is independent of Git push events;
+Cloudflare renews the serving certificates even when no content is deployed.
