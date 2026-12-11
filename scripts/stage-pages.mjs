@@ -78,6 +78,14 @@ async function stagePages() {
     await copyFile(source, destination);
   }
 
+  // Pages consumes this configuration; it is never an additional public file.
+  if (process.env.CF_PAGES === "1") {
+    await copyFile(
+      await resolveSafeRegularFile(root, "_headers"),
+      path.join(stageDirectory, "_headers"),
+    );
+  }
+
   console.log(
     `Staged ${files.length} declared public files in ${stageDirectory}.`,
   );
